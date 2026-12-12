@@ -6,7 +6,7 @@ const icons = { dashboard: LayoutDashboard, packages: Package, customers: Users,
 
 export default function Sidebar({ title, items }) {
   return (
-    <aside className="flex w-full shrink-0 flex-col border-r border-slate-200 bg-white md:min-h-screen md:w-64">
+    <aside className="flex w-full shrink-0 flex-col border-r border-slate-200 bg-white md:fixed md:inset-y-0 md:left-0 md:z-40 md:h-screen md:w-64 md:overflow-y-auto">
       <div className="hidden h-16 items-center border-b border-slate-200 px-5 md:flex"><Logo /></div>
       <div className="px-5 pb-2 pt-5 text-xs font-semibold uppercase tracking-wider text-slate-400">{title}</div>
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">

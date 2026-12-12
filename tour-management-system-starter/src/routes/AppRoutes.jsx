@@ -25,8 +25,8 @@ import AdminDashboard from '../pages/admin/Dashboard'
 import ManagePackages from '../pages/admin/ManagePackages'
 import ManageCustomers from '../pages/admin/ManageCustomers'
 import ManageAgents from '../pages/admin/ManageTravelAgents'
-import ManageBookings from '../pages/admin/ManageBookings'
-import AdminProfile from '../pages/admin/Profile'
+import ManageBookings from '../pages/admin/ManageBookings.tsx'
+import AdminProfile from '../pages/admin/Profile.tsx'
 import NotFound from '../pages/NotFound'
 
 export default function AppRoutes() {
