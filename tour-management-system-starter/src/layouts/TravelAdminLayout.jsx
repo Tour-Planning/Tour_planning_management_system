@@ -11,5 +11,5 @@ const items = [
   { label: 'My Profile', to: '/travel-admin/profile', icon: 'profile' },
 ]
 export default function TravelAdminLayout() {
-  return <div className="min-h-screen bg-slate-50 md:flex"><Sidebar title="Travel agent menu" items={items} /><div className="min-w-0 flex-1"><DashboardHeader title="Travel Agent Portal" /><main className="p-5 md:p-8"><Outlet /></main></div></div>
+  return <div className="min-h-screen bg-slate-50 md:flex"><Sidebar title="Travel agent menu" items={items} /><div className="min-w-0 flex-1 md:ml-64"><DashboardHeader title="Travel Agent Portal" /><main className="p-5 md:p-8"><Outlet /></main></div></div>
 }
