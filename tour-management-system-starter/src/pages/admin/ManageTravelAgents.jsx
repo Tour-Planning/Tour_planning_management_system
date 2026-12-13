@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft,
   Check,
@@ -90,6 +90,23 @@ const emptyAgentForm = {
   status: 'Active',
   packageIds: [],
 }
+const travelAgentsStorageKey = 'tourEaseTravelAgents'
+
+function readStoredAgents() {
+  try {
+    const storedAgents = JSON.parse(localStorage.getItem(travelAgentsStorageKey) || 'null')
+    if (Array.isArray(storedAgents)) {
+      return storedAgents.filter((agent) => (
+        agent
+        && typeof agent.email === 'string'
+        && Array.isArray(agent.packageIds)
+      ))
+    }
+  } catch (error) {
+    console.error('Unable to load saved travel agents.', error)
+  }
+  return initialAgents
+}
 
 function formatPrice(price) {
   return new Intl.NumberFormat('en-IN', {
@@ -113,7 +130,7 @@ function getInitials(name) {
 }
 
 export default function ManageTravelAgents() {
-  const [agents, setAgents] = useState(initialAgents)
+  const [agents, setAgents] = useState(readStoredAgents)
   const packages = availablePackages
   const [screen, setScreen] = useState('list')
   const [search, setSearch] = useState('')
@@ -123,6 +140,14 @@ export default function ManageTravelAgents() {
   const [formReturnTo, setFormReturnTo] = useState('list')
   const [form, setForm] = useState(emptyAgentForm)
   const [formError, setFormError] = useState('')
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(travelAgentsStorageKey, JSON.stringify(agents))
+    } catch (error) {
+      console.error('Unable to save travel-agent assignments.', error)
+    }
+  }, [agents])
 
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId)
   const assignedPackages = selectedAgent

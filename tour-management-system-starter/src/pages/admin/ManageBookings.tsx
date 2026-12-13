@@ -2,6 +2,7 @@ import { useMemo, useState, type ChangeEvent } from 'react'
 import { ArrowLeft, CalendarDays, Eye, Search, SlidersHorizontal, X } from 'lucide-react'
 import PageHeading from '../../components/common/PageHeading'
 import DashboardHeader from '../../components/common/DashboardHeader'
+import { useAuth } from '../../context/AuthContext'
 
 type BookingStatus = 'Confirmed' | 'Pending' | 'Cancelled' | 'Completed'
 type PaymentStatus = 'Paid' | 'Partially paid' | 'Refunded'
@@ -44,6 +45,35 @@ interface BookingRecord {
     method: string
     transactionId: string
   }
+}
+
+interface TravelAgentAssignment {
+  email: string
+  packageIds: string[]
+}
+
+function readTravelAgentAssignments(): TravelAgentAssignment[] {
+  try {
+    const storedAgents: unknown = JSON.parse(localStorage.getItem('tourEaseTravelAgents') || '[]')
+    if (!Array.isArray(storedAgents)) return []
+
+    return storedAgents.filter((agent): agent is TravelAgentAssignment => (
+      typeof agent === 'object'
+      && agent !== null
+      && 'email' in agent
+      && typeof agent.email === 'string'
+      && 'packageIds' in agent
+      && Array.isArray(agent.packageIds)
+      && agent.packageIds.every((packageId: unknown) => typeof packageId === 'string')
+    ))
+  } catch (error) {
+    console.error('Unable to read travel-agent booking assignments.', error)
+    return []
+  }
+}
+
+function getAssignedPackageId(bookingPackageId: string) {
+  return bookingPackageId.replace(/^PKG-/, 'FKG-')
 }
 
 const initialBookings: BookingRecord[] = [
@@ -377,18 +407,35 @@ function BookingDetails({ booking, onClose }: { booking: BookingRecord; onClose:
   )
 }
 
-export default function ManageBookings() {
+export default function ManageBookings({ audience = 'admin' }: { audience?: 'admin' | 'travelAdmin' }) {
+  const { user } = useAuth()
   const [bookings, setBookings] = useState<BookingRecord[]>(initialBookings)
+  const [travelAgentAssignments] = useState(() => (
+    audience === 'travelAdmin' ? readTravelAgentAssignments() : []
+  ))
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'All statuses' | BookingStatus>('All statuses')
   const [showMoreFilters, setShowMoreFilters] = useState(false)
   const [travelDateFilter, setTravelDateFilter] = useState('')
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null)
 
+  const userEmail = (user as unknown as { email?: string } | null)?.email
+  const signedInEmail = typeof userEmail === 'string' ? userEmail.trim().toLowerCase() : undefined
+  const signedInAgent = audience === 'travelAdmin'
+    ? travelAgentAssignments.find((agent) => agent.email.trim().toLowerCase() === signedInEmail)
+    : null
+  const assignedPackageIds = signedInAgent?.packageIds
+  const audienceBookings = useMemo(
+    () => audience === 'admin'
+      ? bookings
+      : bookings.filter((booking) => assignedPackageIds?.includes(getAssignedPackageId(booking.package.id))),
+    [audience, bookings, assignedPackageIds],
+  )
+
   const filteredBookings = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    return bookings.filter((booking) => {
+    return audienceBookings.filter((booking) => {
       const matchesSearch = !query
         || [
           booking.id,
@@ -401,12 +448,19 @@ export default function ManageBookings() {
       const matchesDate = !travelDateFilter || booking.travelDate === travelDateFilter
       return matchesSearch && matchesStatus && matchesDate
     })
-  }, [bookings, search, statusFilter, travelDateFilter])
+  }, [audienceBookings, search, statusFilter, travelDateFilter])
 
-  const selectedBooking = bookings.find((booking) => booking.id === selectedBookingId) ?? null
-  const totalRevenue = bookings.reduce((total, booking) => total + booking.payment.paidAmount, 0)
-  const confirmedCount = bookings.filter((booking) => booking.status === 'Confirmed').length
-  const pendingCount = bookings.filter((booking) => booking.status === 'Pending').length
+  const selectedBooking = audienceBookings.find((booking) => booking.id === selectedBookingId) ?? null
+  const totalRevenue = audienceBookings.reduce((total, booking) => total + booking.payment.paidAmount, 0)
+  const confirmedCount = audienceBookings.filter((booking) => booking.status === 'Confirmed').length
+  const pendingCount = audienceBookings.filter((booking) => booking.status === 'Pending').length
+  const emptyBookingsMessage = audience !== 'travelAdmin'
+    ? 'No bookings match the selected search and filters.'
+    : signedInAgent
+      ? signedInAgent.packageIds.length
+        ? 'No bookings match the selected search and filters.'
+        : 'No packages have been assigned to your travel agent account.'
+      : 'No travel-agent profile matches this login.'
   const updateBookingStatus = (bookingId: string, status: BookingStatus) => {
     setBookings((current) => current.map((booking) => (
       booking.id === bookingId ? { ...booking, status } : booking
@@ -426,8 +480,10 @@ export default function ManageBookings() {
   return (
     <div className="space-y-5">
       <PageHeading
-        title="Booking management"
-        description="Monitor reservations and update trip status."
+        title={audience === 'admin' ? 'Booking management' : 'My Bookings'}
+        description={audience === 'admin'
+          ? 'Monitor reservations and update trip status.'
+          : 'Review bookings for packages assigned to your travel agent account.'}
       />
       {/* <DashboardHeader
         title="Booking management"
@@ -436,7 +492,7 @@ export default function ManageBookings() {
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Booking summary">
         {[
-          { label: 'Total bookings', value: bookings.length },
+          { label: 'Total bookings', value: audienceBookings.length },
           { label: 'Confirmed bookings', value: confirmedCount },
           { label: 'Pending bookings', value: pendingCount },
         ].map((stat) => (
@@ -555,7 +611,7 @@ export default function ManageBookings() {
               {filteredBookings.length === 0 && (
                 <tr>
                   <td className="px-4 py-12 text-center text-sm text-slate-500" colSpan={7}>
-                    No bookings match the selected search and filters.
+                    {emptyBookingsMessage}
                   </td>
                 </tr>
               )}
@@ -563,7 +619,7 @@ export default function ManageBookings() {
           </table>
         </div>
         <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-          Showing {filteredBookings.length} of {bookings.length} bookings
+          Showing {filteredBookings.length} of {audienceBookings.length} bookings
         </div>
       </section>
 

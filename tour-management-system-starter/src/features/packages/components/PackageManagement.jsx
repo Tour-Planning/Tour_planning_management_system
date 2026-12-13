@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pencil, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import PageHeading from '../../../components/common/PageHeading'
+import { useAuth } from '../../../context/AuthContext'
 
 const initialPackages = [
   {
@@ -90,6 +91,23 @@ const emptyForm = {
 }
 
 const inputClass = 'input'
+const travelAgentsStorageKey = 'tourEaseTravelAgents'
+
+function readTravelAgents() {
+  try {
+    const storedAgents = JSON.parse(localStorage.getItem(travelAgentsStorageKey) || '[]')
+    return Array.isArray(storedAgents)
+      ? storedAgents.filter((agent) => (
+        agent
+        && typeof agent.email === 'string'
+        && Array.isArray(agent.packageIds)
+      ))
+      : []
+  } catch (error) {
+    console.error('Unable to read travel-agent package assignments.', error)
+    return []
+  }
+}
 
 function Field({ label, children }) {
   return (
@@ -109,7 +127,9 @@ function formatPrice(price) {
 }
 
 export default function PackageManagement({ audience = 'admin' }) {
+  const { user } = useAuth()
   const [packages, setPackages] = useState(initialPackages)
+  const [travelAgents] = useState(readTravelAgents)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All statuses')
   const [destinationFilter, setDestinationFilter] = useState('All destinations')
@@ -121,19 +141,37 @@ export default function PackageManagement({ audience = 'admin' }) {
   const [submitError, setSubmitError] = useState('')
   const [deletingId, setDeletingId] = useState(null)
 
+  const signedInEmail = user?.email?.trim().toLowerCase()
+  const signedInAgent = audience === 'travelAdmin'
+    ? travelAgents.find((agent) => agent.email?.trim().toLowerCase() === signedInEmail)
+    : null
+  const assignedPackageIds = signedInAgent?.packageIds
+  const audiencePackages = useMemo(
+    () => audience === 'admin'
+      ? packages
+      : packages.filter((item) => assignedPackageIds?.includes(item.id)),
+    [audience, packages, assignedPackageIds],
+  )
+
   const destinations = useMemo(
-    () => [...new Set([...destinationOptions, ...packages.map((item) => item.destination)])].sort(),
-    [packages],
+    () => [...new Set([
+      ...(audience === 'admin' ? destinationOptions : []),
+      ...audiencePackages.map((item) => item.destination),
+    ])].sort(),
+    [audience, audiencePackages],
   )
   const categoryOptions = useMemo(
-    () => [...new Set([...categories, ...packages.map((item) => item.category)])].sort(),
-    [packages],
+    () => [...new Set([
+      ...(audience === 'admin' ? categories : []),
+      ...audiencePackages.map((item) => item.category),
+    ])].sort(),
+    [audience, audiencePackages],
   )
 
   const visiblePackages = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    return packages.filter((item) => {
+    return audiencePackages.filter((item) => {
       const matchesSearch = !query
         || [item.name, item.id, item.destination, item.category].some((value) => value.toLowerCase().includes(query))
       const matchesStatus = statusFilter === 'All statuses' || item.status === statusFilter
@@ -142,7 +180,7 @@ export default function PackageManagement({ audience = 'admin' }) {
 
       return matchesSearch && matchesStatus && matchesDestination && matchesCategory
     })
-  }, [packages, search, statusFilter, destinationFilter, categoryFilter])
+  }, [audiencePackages, search, statusFilter, destinationFilter, categoryFilter])
 
   const openNewPackageForm = () => {
     setEditingId(null)
@@ -241,7 +279,7 @@ export default function PackageManagement({ audience = 'admin' }) {
           : audience === 'admin'
             ? 'Create and manage travel experiences.'
             : 'Create and manage packages for your travel agency.'}
-        action={!isFormOpen && (
+        action={!isFormOpen && audience === 'admin' && (
           <button
             className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700"
             onClick={openNewPackageForm}
@@ -391,7 +429,11 @@ export default function PackageManagement({ audience = 'admin' }) {
               {visiblePackages.length === 0 && (
                 <tr>
                   <td className="px-4 py-12 text-center text-sm text-slate-500" colSpan={7}>
-                    No packages match the selected search and filters.
+                    {audience === 'travelAdmin' && !signedInAgent
+                      ? 'No travel-agent profile matches this login.'
+                      : audience === 'travelAdmin' && !signedInAgent.packageIds?.length
+                        ? 'No packages have been assigned to your travel agent account.'
+                        : 'No packages match the selected search and filters.'}
                   </td>
                 </tr>
               )}
