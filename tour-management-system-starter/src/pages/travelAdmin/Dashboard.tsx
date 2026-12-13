@@ -109,7 +109,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeading
-        title={`${greeting}, ${user?.name || 'Travel Agent'}`}
+        title={`${greeting}, ${(user as { name?: string } | null)?.name || 'Travel Agent'}`}
         description="A snapshot of the packages and confirmed bookings assigned to your account."
         action={null}
       />
