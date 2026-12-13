@@ -19,7 +19,7 @@ import AgentDashboard from '../pages/travelAdmin/Dashboard'
 import MyPackages from '../pages/travelAdmin/MyPackages'
 // import AddPackage from '../pages/travelAdmin/AddPackage'
 import AgentBookings from '../pages/travelAdmin/MyBookings'
-import MyCustomers from '../pages/travelAdmin/MyCustomers'
+// import MyCustomers from '../pages/travelAdmin/MyCustomers'
 import AgentProfile from '../pages/travelAdmin/Profile'
 import AdminDashboard from '../pages/admin/Dashboard'
 import ManagePackages from '../pages/admin/ManagePackages'
@@ -58,7 +58,7 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<AgentDashboard />} />
           <Route path="packages" element={<MyPackages />} />
           {/* <Route path="packages/add" element={<AddPackage />} /> */}
-          <Route path="customers" element={<MyCustomers />} />
+          {/* <Route path="customers" element={<MyCustomers />} /> */}
           <Route path="bookings" element={<AgentBookings />} />
           <Route path="profile" element={<AgentProfile />} />
         </Route>
