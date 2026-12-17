@@ -1,31 +1,152 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight, MapPin, ShieldCheck, Users } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, CalendarDays, MapPin, MessageCircle, Search, ShieldCheck, Star, UsersRound } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import homeBackgroundImage from '../../../assets/project images/f018b88c60412b00e94f3d0e2c459310.jpg'
+import { featuredDestinations, tourPackages } from '../../data/tourPackages'
+import TourPackageCard from '../../components/common/TourPackageCard'
+import './Home.css'
+import '../../components/common/TourPackageCard.css'
+
+const today = new Date().toISOString().slice(0, 10)
 
 export default function Home() {
+  const [destination, setDestination] = useState('')
+  const [travelDate, setTravelDate] = useState('')
+  const [travelers, setTravelers] = useState('2')
+  const navigate = useNavigate()
+
+  const searchTrips = (event) => {
+    event.preventDefault()
+    const params = new URLSearchParams({
+      destination: destination.trim(),
+      date: travelDate,
+      travelers,
+    })
+    navigate(`/packages?${params.toString()}`)
+  }
+
   return (
-    <div>
-      <section className="bg-white">
-        <div className="page-container grid gap-10 py-16 md:grid-cols-2 md:items-center md:py-24">
-          <div>
-            <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">TOUR PACKAGE MANAGEMENT SYSTEM</span>
-            <h1 className="mt-5 max-w-xl text-4xl font-bold leading-tight tracking-tight text-slate-900 md:text-5xl">Make your next journey <span className="text-blue-700">memorable.</span></h1>
-            <p className="mt-5 max-w-lg leading-7 text-slate-600">Explore tour packages, manage bookings and plan your travel with a simple and convenient platform.</p>
-            <div className="mt-8 flex flex-wrap gap-3"><Link to="/packages" className="btn-primary gap-2">Explore packages <ArrowRight size={17} /></Link><Link to="/about" className="btn-secondary">Learn more</Link></div>
-          </div>
-          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-8">
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <MapPin className="text-blue-700" size={30} />
-              <h2 className="mt-4 text-xl font-bold text-slate-900">Discover new destinations</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">Find packages that match your interests, schedule and budget.</p>
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-slate-50 p-3"><Users className="text-blue-700" /><p className="mt-2 text-sm font-semibold">Easy booking</p></div>
-                <div className="rounded-lg bg-slate-50 p-3"><ShieldCheck className="text-blue-700" /><p className="mt-2 text-sm font-semibold">Organized travel</p></div>
-              </div>
+    <div className="home-page">
+      <section
+        className="home-hero"
+        style={{ backgroundImage: `url("${homeBackgroundImage}")` }}
+      >
+        <div className="page-container home-hero-inner">
+          <span className="home-eyebrow">Curated journeys, lasting memories</span>
+          <h1>The world is waiting.<br /><em>Go find your story.</em></h1>
+          <p className="home-hero-copy">Handpicked escapes, seamless planning, and support at every step.</p>
+
+          <form className="trip-search" onSubmit={searchTrips}>
+            <label className="trip-search-field">
+              <span>Where to?</span>
+              <MapPin aria-hidden="true" size={18} />
+              <input
+                autoComplete="off"
+                onChange={(event) => setDestination(event.target.value)}
+                placeholder="Search destinations"
+                required
+                value={destination}
+              />
+            </label>
+            <label className="trip-search-field">
+              <span>Travel dates</span>
+              <CalendarDays aria-hidden="true" size={18} />
+              <input
+                min={today}
+                onChange={(event) => setTravelDate(event.target.value)}
+                required
+                type="date"
+                value={travelDate}
+              />
+            </label>
+            <label className="trip-search-field">
+              <span>Travelers</span>
+              <UsersRound aria-hidden="true" size={18} />
+              <select onChange={(event) => setTravelers(event.target.value)} value={travelers}>
+                {Array.from({ length: 8 }, (_, index) => index + 1).map((count) => (
+                  <option key={count} value={count}>{count} {count === 1 ? 'traveler' : 'travelers'}</option>
+                ))}
+              </select>
+            </label>
+            <button className="trip-search-button" type="submit">
+              Explore <Search aria-hidden="true" size={17} />
+            </button>
+          </form>
+
+          <div className="traveler-proof">
+            <div className="proof-avatars" aria-hidden="true">
+              <span>A</span><span>M</span><span>N</span>
+            </div>
+            <div>
+              <span>4.9/5 from 2,000+ travelers</span>
+              <span className="proof-stars" aria-label="Rated five out of five">★★★★★</span>
             </div>
           </div>
         </div>
       </section>
-      <section className="page-container py-14 text-center"><h2 className="text-2xl font-bold text-slate-900">Travel planning, made simple</h2><p className="mx-auto mt-3 max-w-2xl text-slate-500">Browse packages, submit enquiries and keep track of your bookings from one place.</p></section>
+
+      <section className="home-section destinations-section">
+        <div className="page-container">
+          <header className="home-section-heading">
+            <span className="section-eyebrow">Explore the extraordinary</span>
+            <h2>Places that stay with you</h2>
+            <p>A collection of destinations chosen for their beauty, character, and unforgettable experiences.</p>
+          </header>
+          <div className="destination-grid">
+            {featuredDestinations.map((place) => (
+              <Link
+                className="destination-card"
+                key={place.name}
+                to={`/packages?destination=${encodeURIComponent(place.name)}`}
+              >
+                <img alt={place.imageAlt} loading="lazy" src={place.image} />
+                <span className="destination-card-content">
+                  <span className="destination-card-country">{place.country}</span>
+                  <h3>{place.name}</h3>
+                  <span className="destination-card-trips">{place.tripCount} curated trips <ArrowRight aria-hidden="true" size={14} /></span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section favorites-section" id="favorites">
+        <div className="page-container">
+          <div className="favorites-heading">
+            <div>
+              <span className="section-eyebrow">Traveler favorites</span>
+              <h2>Journeys worth taking</h2>
+            </div>
+            <Link className="view-packages-link" to="/packages">
+              View all packages <ArrowRight aria-hidden="true" size={17} />
+            </Link>
+          </div>
+          <div className="tour-card-grid">
+            {tourPackages.slice(0, 3).map((tour) => <TourPackageCard key={tour.id} tour={tour} />)}
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section benefits-section">
+        <div className="page-container benefits-grid">
+          <article className="benefit-item">
+            <span className="benefit-icon"><ShieldCheck aria-hidden="true" size={23} /></span>
+            <h3>Travel with confidence</h3>
+            <p>Secure booking, verified partners, and transparent pricing.</p>
+          </article>
+          <article className="benefit-item">
+            <span className="benefit-icon"><Star aria-hidden="true" size={23} /></span>
+            <h3>Personally curated</h3>
+            <p>Every experience is selected by travelers who know.</p>
+          </article>
+          <article className="benefit-item">
+            <span className="benefit-icon"><MessageCircle aria-hidden="true" size={23} /></span>
+            <h3>Here when you need us</h3>
+            <p>Friendly travel support before, during, and after your trip.</p>
+          </article>
+        </div>
+      </section>
     </div>
   )
 }
