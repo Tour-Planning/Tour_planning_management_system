@@ -12,8 +12,12 @@ export function AuthProvider({ children }) {
   })
 
   // Demo-only login. Replace this with your Spring Boot authentication API.
-  const loginAs = (role) => {
-    const demoUser = { name: role === 'ADMIN' ? 'Super Admin' : role === 'TRAVEL_ADMIN' ? 'Travel Agent' : 'Customer', role }
+  const loginAs = (role, profile = null) => {
+    const demoUser = {
+      name: profile?.name || (role === 'ADMIN' ? 'Super Admin' : role === 'TRAVEL_ADMIN' ? 'Travel Agent' : 'Customer'),
+      ...(role === 'CUSTOMER' && profile ? profile : {}),
+      role,
+    }
     sessionStorage.setItem('demoUser', JSON.stringify(demoUser))
     sessionStorage.setItem('accessToken', 'demo-token')
     sessionStorage.setItem('role', role)
