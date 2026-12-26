@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext'
 import authService from '../../features/authentication/authService'
 
 export default function Login() {
+  console.log('Email value:', email)
+console.log('Email type:', typeof email)
   const { state } = useLocation()
   const [role, setRole] = useState(state?.role || 'CUSTOMER')
   const [email, setEmail] = useState(state?.email || '')
@@ -16,6 +18,8 @@ export default function Login() {
     event.preventDefault()
     setLoginError('')
     try {
+      console.log('Email value:', email)
+console.log('Email type:', typeof email)
       const profile = role === 'CUSTOMER' ? authService.getRegisteredUser(email) : null
       loginAs(role, profile)
       const defaultPath = role === 'ADMIN'
@@ -50,6 +54,7 @@ export default function Login() {
           required
           type="email"
           value={email}
+          
         />
 
         <label className="mt-4 block text-sm font-medium" htmlFor="login-password">Password</label>

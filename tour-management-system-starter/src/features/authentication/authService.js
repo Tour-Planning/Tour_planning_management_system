@@ -1,12 +1,15 @@
 const REGISTERED_USERS_KEY = 'registeredUsers'
 
 function getRegisteredUsers() {
+  
   const savedUsers = sessionStorage.getItem(REGISTERED_USERS_KEY)
   if (!savedUsers) return {}
 
   try {
     const users = JSON.parse(savedUsers)
     if (!users || typeof users !== 'object' || Array.isArray(users)) {
+      console.log('Email value:', email)
+console.log('Email type:', typeof email)
       throw new Error('Temporary account data is invalid. Clear this site’s session data and try again.')
     }
     return users
@@ -39,8 +42,15 @@ function register({ name, email, address, phone }) {
 }
 
 function getRegisteredUser(email) {
+  if (typeof email !== 'string') {
+    console.error('Expected email string, received:', email)
+    throw new Error('Invalid email format. Please try again.')
+  }
+
   const normalizedEmail = email.trim().toLowerCase()
+
   if (!normalizedEmail) return null
+
   return getRegisteredUsers()[normalizedEmail] || null
 }
 
