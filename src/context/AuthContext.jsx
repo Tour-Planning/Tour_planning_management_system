@@ -19,6 +19,15 @@ export function AuthProvider({ children }) {
     sessionStorage.setItem('role', role)
     setUser(demoUser)
   }
+  const updateUser = (updatedData) => {
+  const updatedUser = {
+    ...user,
+    ...updatedData
+  }
+
+  sessionStorage.setItem('demoUser', JSON.stringify(updatedUser))
+  setUser(updatedUser)
+  }
 
   const logout = () => {
     sessionStorage.removeItem('demoUser')
@@ -27,7 +36,7 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
-  const value = useMemo(() => ({ user, loginAs, logout, isAuthenticated: Boolean(user) }), [user])
+  const value = useMemo(() => ({ user, loginAs, logout,updateUser, isAuthenticated: Boolean(user) }), [user])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

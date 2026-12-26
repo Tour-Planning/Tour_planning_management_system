@@ -2,13 +2,14 @@ import { useState } from 'react';
 import PageHeading from '../../components/common/PageHeading'
 import StatCard from '../../components/common/StatCard'
 import { CalendarCheck, MapPin, Clock } from 'lucide-react'
-
+import { useAuth } from '../../context/AuthContext'
 export default function Page() {
+  const { user, updateUser } = useAuth()
   //customer information
   // const name ="Atharv Deshpande"
 
-  const [name, setName] = useState("Customer name");
-  const[tempname, setTempName] = useState(name);
+  const [name, setName] =  useState(user?.name || "Customer name");
+  const[tempname, setTempName] = useState(user?.name || "Customer name");
   const [isEditing, setIsEditing] = useState(false);
 
   // const email  ="atharv@gmail.com"
@@ -141,6 +142,8 @@ export default function Page() {
               setEmail(tempEmail);
               setMobileNo(tempMobile);
               setAddress(tempAddress);
+              updateUser({ name: tempname })
+
               setIsEditing(false);
             }}
           >
