@@ -5,8 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import authService from '../../features/authentication/authService'
 
 export default function Login() {
-  console.log('Email value:', email)
-console.log('Email type:', typeof email)
+ 
   const { state } = useLocation()
   const [role, setRole] = useState(state?.role || 'CUSTOMER')
   const [email, setEmail] = useState(state?.email || '')
@@ -21,7 +20,7 @@ console.log('Email type:', typeof email)
       console.log('Email value:', email)
 console.log('Email type:', typeof email)
       const profile = role === 'CUSTOMER' ? authService.getRegisteredUser(email) : null
-      loginAs(role, profile)
+      loginAs(role, email)
       const defaultPath = role === 'ADMIN'
         ? '/admin/dashboard'
         : role === 'TRAVEL_ADMIN'
