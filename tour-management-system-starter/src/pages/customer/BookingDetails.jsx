@@ -1,100 +1,196 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, CalendarDays, MapPin, UsersRound } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
-import PageHeading from '../../components/common/PageHeading'
-import { useAuth } from '../../context/AuthContext'
-import bookingService from '../../features/bookings/bookingService'
 
-const formatPrice = (price) => new Intl.NumberFormat('en-IN').format(price)
+import { Link, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Users,
+  MapPin,
+  IndianRupee,
+  CreditCard,
+  Ticket
+} from "lucide-react";
+
+const bookings = [
+  {
+    id: "1",
+    bookingId: "BK-2048",
+    destination: "Santorini Sunset Escape",
+    location: "Santorini, Greece",
+    date: "18 September 2025",
+    travelers: 2,
+    amount: 217800,
+    paymentStatus: "Paid",
+    status: "Completed",
+    duration: "5 Days / 4 Nights",
+    description:
+      "Enjoy a beautiful Santorini holiday with scenic sunset views, local sightseeing and a relaxing island experience."
+  },
+  {
+    id: "2",
+    bookingId: "BK-2049",
+    destination: "Manali Mountain Adventure",
+    location: "Manali, India",
+    date: "12 January 2027",
+    travelers: 3,
+    amount: 45000,
+    paymentStatus: "Paid",
+    status: "Confirmed",
+    duration: "6 Days / 5 Nights",
+    description:
+      "Explore the mountains of Manali, enjoy scenic views and experience an exciting mountain holiday."
+  },
+  {
+    id: "3",
+    bookingId: "BK-2050",
+    destination: "Goa Beach Vacation",
+    location: "Goa, India",
+    date: "10 October 2025",
+    travelers: 2,
+    amount: 32000,
+    paymentStatus: "Paid",
+    status: "Cancelled",
+    duration: "4 Days / 3 Nights",
+    description:
+      "Enjoy the beaches, local food and relaxing atmosphere of Goa."
+  }
+];
 
 export default function BookingDetails() {
-  const { id } = useParams()
-  const { user } = useAuth()
-  const [booking, setBooking] = useState(null)
-  const [errorMessage, setErrorMessage] = useState('')
+  const { id } = useParams();
 
-  const loadBooking = () => {
-    try {
-      const savedBooking = bookingService.getBooking(id)
-      const belongsToUser = !user?.email || savedBooking?.email === user.email.toLowerCase()
-      setBooking(savedBooking && belongsToUser ? savedBooking : null)
-      setErrorMessage('')
-    } catch (error) {
-      setErrorMessage(error.message || 'We could not load this booking from the current browser session.')
-    }
-  }
-
-  useEffect(loadBooking, [id, user])
-
-  const cancel = () => {
-    try {
-      setBooking(bookingService.cancelBooking(id))
-      setErrorMessage('')
-    } catch (error) {
-      setErrorMessage(error.message || 'We could not cancel this booking.')
-    }
-  }
-
-  if (errorMessage && !booking) {
-    return <p className="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{errorMessage}</p>
-  }
+  const booking = bookings.find((item) => item.id === id);
 
   if (!booking) {
     return (
-      <div className="panel p-7 text-center">
-        <h1 className="text-xl font-bold text-slate-900">Booking not found</h1>
-        <p className="mt-2 text-sm text-slate-500">This booking may have expired with the browser session.</p>
-        <Link className="btn-primary mt-5" to="/customer/bookings">Back to my bookings</Link>
+      <div className="rounded-xl border bg-white p-10 text-center">
+        <h2 className="text-xl font-bold text-slate-800">
+          Booking not found
+        </h2>
+
+        <Link
+          to="/customer/bookings"
+          className="mt-5 inline-block text-teal-700 hover:underline"
+        >
+          Back to My Bookings
+        </Link>
       </div>
-    )
+    );
   }
 
   return (
-    <div>
-      <Link className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-teal-700" to="/customer/bookings">
-        <ArrowLeft aria-hidden="true" size={16} /> My bookings
-      </Link>
-      <PageHeading title="Booking details" description={`Reference ${booking.id}`} />
+    <div className="space-y-7">
 
-      <div className="panel overflow-hidden">
-        <img alt="" className="h-56 w-full object-cover" src={booking.image} />
-        <div className="grid gap-7 p-6 md:grid-cols-[1fr_auto] md:p-8">
+      <Link
+        to="/customer/bookings"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:underline"
+      >
+        <ArrowLeft size={18} />
+        Back to My Bookings
+      </Link>
+
+      <section className="rounded-2xl bg-gradient-to-r from-teal-50 to-cyan-50 p-7">
+        <p className="text-xs font-bold tracking-widest text-teal-700">
+          BOOKING INFORMATION
+        </p>
+
+        <h1 className="mt-3 text-3xl font-bold text-slate-900">
+          Booking Details
+        </h1>
+
+        <p className="mt-2 text-sm text-slate-600">
+          View your reservation information and travel details.
+        </p>
+      </section>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div>
-            <p className="text-sm font-semibold text-teal-700">{booking.destination}</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">{booking.tourName}</h1>
-            <div className="mt-5 grid gap-3 text-sm text-slate-600">
-              <p className="flex items-center gap-2"><CalendarDays aria-hidden="true" className="text-teal-700" size={17} />{new Date(`${booking.travelDate}T00:00:00`).toLocaleDateString(undefined, { dateStyle: 'full' })}</p>
-              <p className="flex items-center gap-2"><UsersRound aria-hidden="true" className="text-teal-700" size={17} />{booking.travelers} {booking.travelers === 1 ? 'traveler' : 'travelers'}</p>
-              <p className="flex items-center gap-2"><MapPin aria-hidden="true" className="text-teal-700" size={17} />{booking.address}</p>
-            </div>
-            <div className="mt-6 border-t border-slate-200 pt-5">
-              <h2 className="font-semibold text-slate-900">Traveler contact</h2>
-              <p className="mt-2 text-sm text-slate-600">{booking.name} · {booking.email} · {booking.phone}</p>
-              {booking.specialRequests && <p className="mt-3 text-sm text-slate-500">Special requests: {booking.specialRequests}</p>}
-            </div>
+            <p className="text-sm text-slate-500">Booking ID</p>
+            <h2 className="mt-1 text-lg font-bold text-slate-900">
+              {booking.bookingId}
+            </h2>
           </div>
 
-          <aside className="h-fit rounded-xl bg-slate-50 p-5 md:min-w-56">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Booking status</p>
-            <p className={`mt-2 text-sm font-bold ${booking.status === 'CANCELLED' ? 'text-red-600' : 'text-amber-700'}`}>
-              {booking.status === 'CANCELLED' ? 'Cancelled' : 'Request pending'}
+          <span className={`rounded-full px-4 py-2 text-sm font-semibold ${
+            booking.status === "Cancelled"
+              ? "bg-red-50 text-red-600"
+              : booking.status === "Completed"
+              ? "bg-blue-50 text-blue-700"
+              : "bg-emerald-50 text-emerald-700"
+          }`}>
+            {booking.status}
+          </span>
+        </div>
+
+        <h2 className="mt-6 text-2xl font-bold text-slate-900">
+          {booking.destination}
+        </h2>
+
+        <p className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+          <MapPin size={17} />
+          {booking.location}
+        </p>
+
+        <p className="mt-4 text-sm leading-6 text-slate-600">
+          {booking.description}
+        </p>
+
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="rounded-xl bg-slate-50 p-4">
+            <CalendarDays className="text-teal-700" size={22} />
+            <p className="mt-3 text-sm text-slate-500">Travel Date</p>
+            <p className="mt-1 font-semibold text-slate-900">
+              {booking.date}
             </p>
-            <div className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">
-              <p>₹{formatPrice(booking.pricePerPerson)} × {booking.travelers} travelers</p>
-              <p className="mt-2 flex justify-between font-semibold text-slate-900">
-                <span>Estimated total</span><span>₹{formatPrice(booking.totalPrice)}</span>
+          </div>
+
+          <div className="rounded-xl bg-slate-50 p-4">
+            <Users className="text-teal-700" size={22} />
+            <p className="mt-3 text-sm text-slate-500">Travelers</p>
+            <p className="mt-1 font-semibold text-slate-900">
+              {booking.travelers} Persons
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-slate-50 p-4">
+            <Ticket className="text-teal-700" size={22} />
+            <p className="mt-3 text-sm text-slate-500">Duration</p>
+            <p className="mt-1 font-semibold text-slate-900">
+              {booking.duration}
+            </p>
+          </div>
+
+        </div>
+
+        <div className="mt-8 border-t border-slate-100 pt-6">
+          <h3 className="text-lg font-bold text-slate-900">
+            Payment Information
+          </h3>
+
+          <div className="mt-4 flex flex-wrap justify-between gap-4 rounded-xl bg-slate-50 p-5">
+            <div className="flex items-center gap-3">
+              <CreditCard className="text-teal-700" size={24} />
+              <div>
+                <p className="text-sm text-slate-500">Payment Status</p>
+                <p className="font-semibold text-emerald-700">
+                  {booking.paymentStatus}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-sm text-slate-500">Total Amount</p>
+              <p className="text-xl font-bold text-slate-900">
+                <IndianRupee className="inline" size={18} />
+                {booking.amount.toLocaleString("en-IN")}
               </p>
             </div>
-            {booking.status !== 'CANCELLED' && (
-              <button className="mt-5 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={cancel} type="button">
-                Cancel request
-              </button>
-            )}
-            <p className="mt-4 text-xs leading-5 text-slate-500">Demo request only. No payment has been taken; the request is stored for this browser session.</p>
-          </aside>
+          </div>
         </div>
+
       </div>
-      {errorMessage && <p className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert">{errorMessage}</p>}
     </div>
-  )
+  );
 }
